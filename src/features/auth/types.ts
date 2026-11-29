@@ -1,16 +1,7 @@
-import { AxiosError } from "axios";
-
-export type RegisterFormData = {
-  fullName: string;
-  email: string;
-  phone: string;
-  password: string;
-  confirmPassword: string;
-};
-
 export type RegisterRequest = {
   fullName: string;
   email: string;
+  phone: string;
   password: string;
 };
 
@@ -32,9 +23,11 @@ export type RegisteredUser = {
 };
 
 export type ErrorResponse = {
-  message: string;
+  message?: string;
+  fieldErrors?: Record<string, string>;
 };
 
-export type ApiError = AxiosError<ErrorResponse>;
-
-export type FormErrors = Partial<Record<keyof RegisterFormData, string>>;
+export type ApiError = {
+  message: string;
+  fieldErrors?: Record<string, string>;
+};
