@@ -1,3 +1,5 @@
+import { AxiosError } from "axios";
+
 export type RegisterFormData = {
   fullName: string;
   email: string;
@@ -32,5 +34,7 @@ export type RegisteredUser = {
 export type ErrorResponse = {
   message: string;
 };
+
+export type ApiError = AxiosError<ErrorResponse>;
 
 export type FormErrors = Partial<Record<keyof RegisterFormData, string>>;

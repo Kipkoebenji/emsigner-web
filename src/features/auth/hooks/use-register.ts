@@ -1,9 +1,9 @@
 import { useMutation } from "@tanstack/react-query";
-import type { RegisterApiError, RegisterRequest, RegisterResponse } from "../api";
+import type { ApiError, RegisterRequest, AuthResponse } from "../types";
 import { registerUser } from "../api";
 
 export function useRegister() {
-  return useMutation<RegisterResponse, RegisterApiError, RegisterRequest>({
+  return useMutation<AuthResponse, ApiError, RegisterRequest>({
     mutationFn: registerUser,
   });
 }
