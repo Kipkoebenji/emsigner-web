@@ -6,4 +6,31 @@ export type RegisterFormData = {
   confirmPassword: string;
 };
 
+export type RegisterRequest = {
+  fullName: string;
+  email: string;
+  password: string;
+};
+
+export type LoginRequest = {
+  email: string;
+  password: string;
+};
+
+export type AuthResponse = {
+  user: RegisteredUser;
+  accessToken: string;
+};
+
+export type RegisteredUser = {
+  id: string;
+  fullName: string;
+  email: string;
+  role: string | null;
+};
+
+export type ErrorResponse = {
+  message: string;
+};
+
 export type FormErrors = Partial<Record<keyof RegisterFormData, string>>;
