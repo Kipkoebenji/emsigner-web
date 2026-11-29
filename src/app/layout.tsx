@@ -8,8 +8,8 @@ const lexend = Lexend({
 });
 
 export const metadata: Metadata = {
-  title: "Emsigner",
-  description: "This is a simple app to sign documents using Documenso.",
+  title: "KTDA Emsigner",
+  description: "Sign documents securely, from anywhere.",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
