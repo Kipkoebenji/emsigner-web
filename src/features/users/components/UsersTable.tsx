@@ -261,7 +261,7 @@ export function UsersTable({
       {(users.length > 0 || isLoading) && (
         <>
           <div className="hidden overflow-x-auto rounded-lg border border-border md:block">
-            <table className="w-full min-w-[900px] border-collapse text-left text-sm">
+            <table className="w-full min-w-225 border-collapse text-left text-sm">
               <caption className="sr-only">User accounts and role management</caption>
               <thead className="bg-disabled text-xs font-semibold uppercase tracking-wide">
                 <tr>
