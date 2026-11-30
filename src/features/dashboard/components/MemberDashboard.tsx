@@ -1,16 +1,55 @@
-import { CircleCheck, Clock3, FileSignature } from "lucide-react";
-import { Card } from "@/components/ui/card";
+"use client";
 
-const stats = [
-  { label: "Pending", value: 0, icon: Clock3, filled: true },
-  { label: "Signed", value: 0, icon: FileSignature, filled: false },
-  { label: "Completed", value: 0, icon: CircleCheck, filled: false },
-];
+import { CircleCheck, Clock3, FileSignature } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
+import { Can, useSession } from "@/features/auth";
+import {
+  DocumentsTable,
+  ErrorState,
+  LoadingState,
+  onSignDocument,
+  StatCard,
+  StubNotice,
+  useDocumentStats,
+  useDocuments,
+} from "@/features/documents";
+import type { Document } from "@/features/documents";
 
 export function MemberDashboard() {
-  // TODO: Replace placeholder statistics and empty-state copy with dashboard data.
+  const { data: currentUser } = useSession();
+  const statsQuery = useDocumentStats();
+  const awaitingQuery = useDocuments({
+    status: "PENDING",
+    awaitingMe: true,
+    page: 1,
+    pageSize: 20,
+  });
+  const signedQuery = useDocuments({
+    page: 1,
+    pageSize: 20,
+  });
+
+  const signedByCurrentUser = (document: Document) =>
+    document.signers.some(
+      (signer) =>
+        signer.signed &&
+        (signer.id === currentUser?.id ||
+          signer.fullName.toLocaleLowerCase() ===
+            currentUser?.fullName.toLocaleLowerCase()),
+    );
+  const awaitingCurrentUser = (document: Document) =>
+    document.signers.some(
+      (signer) =>
+        !signer.signed &&
+        (signer.id === currentUser?.id ||
+          signer.fullName.toLocaleLowerCase() ===
+            currentUser?.fullName.toLocaleLowerCase()),
+    );
+
   return (
     <section className="mx-auto w-full max-w-7xl space-y-6">
+      <StubNotice />
       <div className="space-y-2">
         <p className="text-sm font-medium text-muted">Dashboard</p>
         <h1 className="text-3xl font-semibold tracking-tight">
@@ -21,36 +60,75 @@ export function MemberDashboard() {
         </p>
       </div>
 
-      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
-        {stats.map(({ label, value, icon: Icon, filled }) => (
-          <Card key={label} className="space-y-5 p-5">
-            <span
-              className={`inline-flex min-h-7 items-center gap-1.5 rounded-full px-2.5 text-xs font-medium ${
-                filled
-                  ? "border border-foreground bg-foreground text-background"
-                  : "border border-border bg-background text-foreground"
-              }`}
-            >
-              <Icon aria-hidden="true" className="size-3.5" />
-              {label}
-            </span>
-            <p className="text-3xl font-semibold tracking-tight">{value}</p>
-          </Card>
-        ))}
-      </div>
-
-      <Card className="flex min-h-64 flex-col items-center justify-center gap-4 p-6 text-center sm:p-10">
-        <span className="flex size-12 items-center justify-center rounded-full border border-border">
-          <FileSignature aria-hidden="true" className="size-5" />
-        </span>
-        <div className="max-w-xl space-y-2">
-          <h2 className="text-lg font-semibold">Your documents will appear here</h2>
-          <p className="text-sm leading-6 text-muted">
-            Documents awaiting your signature and recently signed documents
-            will appear here.
+      <Card className="space-y-4 p-5 sm:p-6">
+        <div>
+          <h2 className="text-xl font-semibold">Awaiting your signature</h2>
+          <p className="text-sm text-muted">
+            Documents where you are an unsigned signer.
           </p>
         </div>
+        {awaitingQuery.isPending ? (
+          <LoadingState label="Loading documents awaiting your signature" />
+        ) : awaitingQuery.isError ? (
+          <ErrorState message={awaitingQuery.error.message} />
+        ) : (
+          <DocumentsTable
+            documents={awaitingQuery.data.documents.filter(awaitingCurrentUser)}
+            caption="Documents awaiting your signature"
+            emptyTitle="Nothing is awaiting your signature"
+            renderAction={(document) => (
+              <Can permission="documents:sign">
+                <Button
+                  type="button"
+                  onClick={() => onSignDocument(document.id)}
+                >
+                  Sign
+                </Button>
+              </Can>
+            )}
+          />
+        )}
       </Card>
+
+      <Card className="space-y-4 p-5 sm:p-6">
+        <div>
+          <h2 className="text-xl font-semibold">Recently signed by you</h2>
+          <p className="text-sm text-muted">
+            Documents you have signed recently.
+          </p>
+        </div>
+        {signedQuery.isPending ? (
+          <LoadingState label="Loading documents you signed" />
+        ) : signedQuery.isError ? (
+          <ErrorState message={signedQuery.error.message} />
+        ) : (
+          <DocumentsTable
+            documents={signedQuery.data.documents.filter(signedByCurrentUser)}
+            caption="Recently signed documents"
+            emptyTitle="No recently signed documents"
+          />
+        )}
+      </Card>
+
+      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+        {statsQuery.isPending ? (
+          <>
+            <LoadingState label="Loading document statistics" />
+            <LoadingState label="Loading document statistics" />
+            <LoadingState label="Loading document statistics" />
+          </>
+        ) : statsQuery.isError ? (
+          <div className="sm:col-span-2 xl:col-span-3">
+            <ErrorState message={statsQuery.error.message} />
+          </div>
+        ) : (
+          <>
+            <StatCard label="Pending" number={statsQuery.data.pending} icon={Clock3} />
+            <StatCard label="Signed" number={statsQuery.data.signed} icon={FileSignature} />
+            <StatCard label="Completed" number={statsQuery.data.completed} icon={CircleCheck} />
+          </>
+        )}
+      </div>
     </section>
   );
 }
