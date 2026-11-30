@@ -9,6 +9,7 @@ export function proxy(request: NextRequest) {
     pathname === "/dashboard" || pathname.startsWith("/dashboard/");
   const isAuthRoute = pathname === "/login" || pathname === "/register";
 
+  // Role-based logic lives in the (app) layout because middleware cannot see the current role.
   // Middleware can only read this cookie when it shares a domain with the Next.js app.
   if (isDashboardRoute && !hasSession) {
     return NextResponse.redirect(new URL("/login", request.url));
