@@ -1,3 +1,5 @@
+export type UserRole = "CHAIRPERSON" | "MEMBER" | "SECRETARY";
+
 export type RegisterRequest = {
   fullName: string;
   email: string;
@@ -11,16 +13,18 @@ export type LoginRequest = {
 };
 
 export type AuthResponse = {
-  user: RegisteredUser;
+  user: User;
   accessToken: string;
 };
 
-export type RegisteredUser = {
+export type User = {
   id: string;
   fullName: string;
   email: string;
-  role: string | null;
+  role: UserRole | null;
 };
+
+export type RegisteredUser = User;
 
 export type ErrorResponse = {
   message?: string;

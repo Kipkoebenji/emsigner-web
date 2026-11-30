@@ -1,6 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 
-const AUTH_COOKIE_NAME = "accessToken";
+const AUTH_COOKIE_NAME = "session";
 
 export function proxy(request: NextRequest) {
   const pathname = request.nextUrl.pathname;

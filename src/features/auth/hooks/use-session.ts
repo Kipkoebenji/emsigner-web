@@ -3,10 +3,10 @@
 import { useQuery } from "@tanstack/react-query";
 import { getMe } from "../api";
 import { authKeys } from "../keys";
-import type { ApiError, RegisteredUser } from "../types";
+import type { ApiError, User } from "../types";
 
 export function useSession() {
-  return useQuery<RegisteredUser, ApiError>({
+  return useQuery<User, ApiError>({
     queryKey: authKeys.me(),
     queryFn: getMe,
     retry: false,

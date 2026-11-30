@@ -2,7 +2,7 @@ import type {
   AuthResponse,
   LoginRequest,
   RegisterRequest,
-  RegisteredUser,
+  User,
 } from "@/features/auth/types";
 import api from "@/service/api";
 
@@ -20,8 +20,8 @@ export async function loginUser(
   return data;
 }
 
-export async function getMe(): Promise<RegisteredUser> {
-  const { data } = await api.get<{ user: RegisteredUser }>("/api/auth/me");
+export async function getMe(): Promise<User> {
+  const { data } = await api.get<{ user: User }>("/api/auth/me");
   return data.user;
 }
 
